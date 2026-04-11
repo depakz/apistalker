@@ -8,7 +8,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-from core.enums import TestType
+from core.enums import TestType, ScanStatus
 from repositories.scan_repository import ScanRepository
 from repositories.test_result_repository import TestResultRepository
 
@@ -71,11 +71,13 @@ class ScanService:
                 results.append(result)
 
             except Exception as e:
+                from core.enums import Severity
+                
                 results.append(
                     TestResultCreate(
                         test_name=test_type,
-                        status="error",
-                        severity="info",
+                        status=ScanStatus.ERROR,
+                        severity=Severity.INFO,
                         details=f"Scanner error: {str(e)}",
                         evidence_json={"error": str(e)},
                         recommendations_json=[

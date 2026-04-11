@@ -16,6 +16,8 @@ from core.enums import (
 )
 from schemas.test_result_schemas import TestResultCreate
 
+from urllib.parse import urljoin, urlencode
+
 from .payloads import SQLiPayloads
 from .base_scanner import BaseScanner
 
@@ -112,7 +114,8 @@ class SQLiScanner(BaseScanner):
 
         for payload in basic_payloads:
             try:
-                response = self.make_request("GET", f"/?id={payload}")
+                endpoint = f"/?{urlencode({'id': payload})}"
+                response = self.make_request("GET", endpoint)
 
                 response_text_lower = response.text.lower()
 
@@ -148,7 +151,8 @@ class SQLiScanner(BaseScanner):
             dict[str, Any]: Boolean based SQLi test results
         """
         try:
-            baseline_response = self.make_request("GET", "/?id=1")
+            endpoint = f"/?{urlencode({'id': '1'})}"
+            baseline_response = self.make_request("GET", endpoint)
             baseline_length = len(baseline_response.text)
             baseline_status = baseline_response.status_code
 
@@ -171,12 +175,14 @@ class SQLiScanner(BaseScanner):
 
             true_lengths = []
             for payload in true_payloads:
-                response = self.make_request("GET", f"/?id={payload}")
+                endpoint = f"/?{urlencode({'id': payload})}"
+                response = self.make_request("GET", endpoint)
                 true_lengths.append(len(response.text))
 
             false_lengths = []
             for payload in false_payloads:
-                response = self.make_request("GET", f"/?id={payload}")
+                endpoint = f"/?{urlencode({'id': payload})}"
+                response = self.make_request("GET", endpoint)
                 false_lengths.append(len(response.text))
 
             avg_true = statistics.mean(true_lengths)
@@ -253,9 +259,10 @@ class SQLiScanner(BaseScanner):
 
                     for _ in range(3):
                         try:
+                            endpoint = f"/?{urlencode({'id': payload})}"
                             response = self.make_request(
                                 "GET",
-                                f"/?id={payload}",
+                                endpoint,
                                 timeout = delay_seconds + 10,
                             )
                             elapsed = getattr(
